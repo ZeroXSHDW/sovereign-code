@@ -227,7 +227,7 @@ def to_openai_request(
         "model": model,
         "messages": convert_messages(payload),
         "max_tokens": int(payload.get("max_tokens") or 4096),
-        "temperature": float(payload.get("temperature", 0.2)),
+        "temperature": float(payload.get("temperature") or 0.2),
         "stream": stream,
     }
     tools, choice = convert_tools(payload)

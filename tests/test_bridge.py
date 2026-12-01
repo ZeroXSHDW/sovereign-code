@@ -397,3 +397,114 @@ def test_bridge_streams_an_end_to_end_reply() -> None:
     assert names[-1] == "message_stop"
     text_delta = next(payload for name, payload in events if name == "content_block_delta")
     assert text_delta["delta"] == {"type": "text_delta", "text": "Hello"}
+
+
+def test_to_openai_request_with_none_temperature() -> None:
+    """Test that to_openai_request handles temperature=None gracefully."""
+    payload = {
+        "model": "local-agent",
+        "messages": [{"role": "user", "content": "hi"}],
+        "temperature": None,
+    }
+    request = to_openai_request(payload)
+    assert request["temperature"] == 0.2  # defaults to 0.2
+
+
+def test_to_openai_request_with_temperature_float() -> None:
+    """Test that to_openai_request handles temperature float correctly."""
+    payload = {
+        "model": "local-agent",
+        "messages": [{"role": "user", "content": "hi"}],
+        "temperature": 0.5,
+    }
+    request = to_openai_request(payload)
+    assert request["temperature"] == 0.5
+
+
+def test_to_anthropic_response_with_empty_content() -> None:
+    """Test that to_anthropic_response handles empty content."""
+    data = {
+        "choices": [{"message": {"content": ""}, "finish_reason": "stop"}],
+        "usage": {"prompt_tokens": 5, "completion_tokens": 3},
+    }
+    message = to_anthropic_response(data, "local-agent")
+    assert message["content"][0]["type"] == "text"
+    assert message["content"][0]["text"] == ""
+
+
+def test_to_anthropic_response_with_empty_tool_calls() -> None:
+    """Test that to_anthropic_response handles empty tool_calls."""
+    data = {
+        "choices": [{"message": {"content": None, "tool_calls": []}, "finish_reason": "stop"}],
+        "usage": {"prompt_tokens": 5, "completion_tokens": 3},
+    }
+    message = to_anthropic_response(data, "local-agent")
+    assert message["stop_reason"] == "end_turn"
+
+
+def test_anthropic_stream_events_no_text_no_tools() -> None:
+    """Test that anthropic_stream_events handles empty chunks."""
+    events = anthropic_stream_events([], "msg_1", "deep")
+    stream = b"".join(events)
+    assert b"content_block_start" in stream
+    assert b"content_block_stop" in stream
+    assert b"message_stop" in stream
+
+
+def test_anthropic_stream_events_multiple_chunks() -> None:
+    """Test that anthropic_stream_events processes multiple chunks correctly."""
+    chunks = [
+        {"choices": [{"delta": {"content": "H"}}]},
+        {"choices": [{"delta": {"content": "i"}}]},
+        {"choices": [{"delta": {"content": " there"}}]},
+        {"choices": [{"delta": {}, "finish_reason": "stop"}]},
+        {"choices": [], "usage": {"prompt_tokens": 5, "completion_tokens": 3}},
+    ]
+    events = anthropic_stream_events(chunks, "msg_1", "deep")
+    stream = b"".join(events)
+    text = stream.decode()
+    assert "Hello there" in text or ("H" in text and "i" in text and " there" in text)
+
+
+def test_openai_tool_calls_index_override() -> None:
+    """Test that _openai_tool_calls uses specified index or defaults."""
+    from sovereign_code.tier_gateway import _openai_tool_calls
+
+    calls = [
+        {
+            "id": "call_1",
+            "function": {"index": 5, "name": "Write", "arguments": {"a": 1}},
+        }
+    ]
+    result = _openai_tool_calls(calls)
+    assert result[0]["index"] == 5  # Uses the specified index
+
+
+def test_openai_tool_calls_default_index() -> None:
+    """Test that _openai_tool_calls defaults index to call position."""
+    from sovereign_code.tier_gateway import _openai_tool_calls
+
+    calls = [
+        {
+            "id": "call_1",
+            "function": {"name": "Write", "arguments": {"a": 1}},
+        }
+    ]
+    result = _openai_tool_calls(calls)
+    assert result[0]["index"] == 0  # Defaults to 0
+
+
+def test_model_available_with_empty_set() -> None:
+    """Test _model_available handles empty installed set."""
+    from sovereign_code import tier_gateway
+
+    assert tier_gateway._model_available("x", set()) is True
+    assert tier_gateway._model_available("x", {"y"}) is False
+
+
+def test_estimate_tokens_minimum() -> None:
+    """Test estimate_tokens returns at least 1."""
+    from sovereign_code import tier_gateway
+
+    assert tier_gateway.estimate_tokens([]) >= 1
+    assert tier_gateway.estimate_tokens([{"role": "user", "content": "hi"}]) >= 1

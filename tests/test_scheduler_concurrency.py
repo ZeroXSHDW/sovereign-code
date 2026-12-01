@@ -125,3 +125,45 @@ def test_enter_decrements_waiting_without_deleting_when_others_remain() -> None:
     for thread in b_threads:
         thread.join(timeout=5)
     assert scheduler.stats().inflight == 0
+
+
+def test_exit_wrong_model_is_ignored() -> None:
+    """Calling exit with a model that doesn't match the active one is a no-op.
+
+    The scheduler tracks inflight per-model, but exit() is always called via
+    the request() context manager which pairs enter/exit correctly. This test
+    documents the behavior where exit ignores the model argument to prevent
+    state corruption from mismatched calls.
+    """
+    scheduler = ModelScheduler()
+    # Manually set up state: model "a" is active with 2 inflight
+    scheduler._inflight = 2
+    scheduler._active = "a"
+
+    # Calling exit with wrong model should NOT change state
+    scheduler.exit("b")
+    # State should be unchanged because "b" != "a"
+    assert scheduler.stats().inflight == 2
+    assert scheduler.stats().active == "a"
+
+    # Calling exit with correct model
+    scheduler.exit("a")
+    assert scheduler.stats().inflight == 1
+    assert scheduler.stats().active == "a"
+
+    # Another correct exit
+    scheduler.exit("a")
+    assert scheduler.stats().inflight == 0
+    assert scheduler.stats().active is None
+
+
+def test_exit_without_model_param_works() -> None:
+    """Calling exit without a model parameter should work for backward compatibility."""
+    scheduler = ModelScheduler()
+    scheduler._inflight = 1
+    scheduler._active = "a"
+
+    # Call without model param - should work
+    scheduler.exit()
+    assert scheduler.stats().inflight == 0
+    assert scheduler.stats().active is None

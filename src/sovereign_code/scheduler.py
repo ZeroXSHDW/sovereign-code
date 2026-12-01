@@ -63,8 +63,14 @@ class ModelScheduler:
             self._active = model
             self._inflight += 1
 
-    def exit(self, _model: str | None = None) -> None:
+    def exit(self, model: str | None = None) -> None:
         with self._cond:
+            # Only decrement if the exiting model matches the active one, or
+            # if no model is specified (backward compatibility).
+            if model is not None and self._active != model and self._inflight > 0:
+                # Wrong model: just notify waiters, don't change state
+                self._cond.notify_all()
+                return
             if self._inflight:
                 self._inflight -= 1
             if not self._inflight:

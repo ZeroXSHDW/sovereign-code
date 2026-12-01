@@ -305,6 +305,18 @@ def test_is_loopback_handles_urlsplit_error() -> None:
     assert system.is_loopback("http://[::1") is False
 
 
+def test_is_loopback_handles_bare_ipv6_loopback() -> None:
+    """Bare ::1 without protocol should still be recognized as loopback."""
+    # These should all return True
+    assert system.is_loopback("::1") is True
+    assert system.is_loopback("[::1]") is True
+    assert system.is_loopback("http://[::1]") is True
+    assert system.is_loopback("https://[::1]") is True
+    # These should return False (not real loopback)
+    assert system.is_loopback("::2") is False
+    assert system.is_loopback("[::2]") is False
+
+
 def test_run_returns_empty_on_failure(monkeypatch):
     monkeypatch.setattr(
         system.subprocess,

@@ -39,6 +39,8 @@ def test_loopback_detection():
     assert is_loopback("http://localhost:4000")
     assert is_loopback("127.0.0.1:11434")
     assert is_loopback("http://[::1]:4000")
+    assert is_loopback("::1")  # bare IPv6 loopback
+    assert is_loopback("[::1]")  # IPv6 loopback with brackets
     assert not is_loopback("http://0.0.0.0:11434")
 
 

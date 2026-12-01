@@ -358,11 +358,21 @@ def is_loopback(url: str) -> bool:
     if not text:
         return False
     if "://" not in text:
-        text = f"http://{text}"
+        # Handle bare IPv6 addresses by wrapping them in brackets
+        if text.startswith("::"):
+            # Bare IPv6 loopback like "::1"
+            text = f"http://[{text}]"
+        elif text.startswith("["):
+            # Already bracketed IPv6 like "[::1]"
+            text = f"http://{text}"
+        else:
+            text = f"http://{text}"
     try:
-        host = (urlsplit(text).hostname or "").strip("[]").lower()
+        parsed = urlsplit(text)
     except ValueError:
+        # urlsplit raises ValueError for malformed IPv6 URLs like "http://[::1"
         return False
+    host = (parsed.hostname or "").strip("[]").lower()
     if not host:
         return False
     if host in _LOOPBACK_HOSTS:

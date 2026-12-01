@@ -116,9 +116,17 @@ def models_to_evict(
     if target_gb <= available:
         return []
     # Evict residents starting from largest to make room for the target.
+    # Sorting by size descending minimizes the number of evictions needed.
     # If we can't make room even by evicting everything, return all residents
     # (the caller should decide whether to proceed anyway).
-    return [name for name, size in residents if size > 0]
+    return [
+        name
+        for name, _size in sorted(
+            ((name, size) for name, size in residents if size > 0),
+            key=lambda item: item[1],
+            reverse=True,
+        )
+    ]
 
 
 def wired_limit_gb(total_gb: float) -> float:
@@ -319,7 +327,7 @@ def qwen_memory_path() -> Path:
     return Path.home() / ".qwen" / "QWEN.md"
 
 
-_LOOPBACK_HOSTS = {"localhost", "::1", "0:0:0:0:0:0:0:1"}
+_LOOPBACK_HOSTS = {"localhost", "::1"}
 
 
 def is_loopback_host(host: str) -> bool:

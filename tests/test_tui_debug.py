@@ -100,3 +100,18 @@ def test_show_debug_records_with_timestamp_and_body() -> None:
 
     mock_content.update.assert_called_once()
     assert "test" in mock_content.update.call_args[0][0]
+
+
+def test_show_debug_records_without_timestamp() -> None:
+    """Debug records with ts=0 should skip the timestamp formatting."""
+    overlay = DebugOverlay()
+    mock_title = MagicMock()
+    mock_content = MagicMock()
+    overlay.query_one = MagicMock(side_effect=[mock_title, mock_content])
+
+    records = [{"kind": "test", "ts": 0, "field": "value"}]
+    with patch("sovereign_code.tui.debug.recent_debug_records", return_value=records):
+        overlay._show_debug()
+
+    mock_content.update.assert_called_once()
+    assert "test" in mock_content.update.call_args[0][0]

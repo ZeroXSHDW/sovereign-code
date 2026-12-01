@@ -64,9 +64,29 @@ def test_target_exactly_at_usable_limit():
         (8.0, [], 18.0, []),
         (5.0, [], 18.0, []),
         (17.0, [], 18.0, []),  # 17 > 16 (usable), but no residents
-        (10.0, [("a", 3.0), ("b", 4.0)], 18.0, ["a", "b"]),  # 10 > 16-7=9, eviction needed
-        (8.0, [("a", 3.0), ("b", 4.0)], 18.0, []),  # 8 <= 16-7=9, no eviction
+        # Eviction returns residents sorted by size (largest first)
+        (10.0, [("a", 3.0), ("b", 4.0)], 18.0, ["b", "a"]),
+        (8.0, [("a", 3.0), ("b", 4.0)], 18.0, []),
     ],
 )
 def test_models_to_evict_scenarios(target, residents, wired, expected):
     assert models_to_evict(target, residents, wired) == expected
+
+
+def test_models_to_evict_sorts_by_size_largest_first():
+    """Eviction should return residents sorted by size (largest first).
+
+    This minimizes the number of evictions needed by freeing the most
+    memory per model.
+    """
+    # Multiple residents in arbitrary order
+    residents = [
+        ("small-model", 2.0),
+        ("medium-model", 5.0),
+        ("large-model", 8.0),
+        ("tiny-model", 0.5),
+    ]
+    # Need to evict all to make room
+    result = models_to_evict(15.0, residents, 10.0)
+    # Should be sorted by size, largest first
+    assert result == ["large-model", "medium-model", "small-model", "tiny-model"]

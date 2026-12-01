@@ -2,7 +2,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from sovereign_code import pdf
+
+
+def _tesseract_available() -> bool:
+    """Check if tesseract is installed for OCR tests."""
+    return pdf.available()["tesseract"]
 
 
 def _text_pdf(path: Path, text: str = "Hello PDF World") -> Path:
@@ -49,6 +56,7 @@ def _text_pdf(path: Path, text: str = "Hello PDF World") -> Path:
     return path
 
 
+@pytest.mark.skipif(not _tesseract_available(), reason="tesseract not installed")
 def test_read_pdf_ocr_force(tmp_path: Path) -> None:
     p = _text_pdf(tmp_path / "a.pdf", "Hello PDF World")
     doc = pdf.read_pdf(p, ocr="force")
@@ -66,6 +74,7 @@ def test_read_pdf_ocr_false(tmp_path: Path) -> None:
 def test_auto_read_local(tmp_path: Path) -> None:
     p = _text_pdf(tmp_path / "a.pdf", "Hello PDF World")
     doc = pdf.auto_read(str(p))
+    assert isinstance(doc, pdf.PDFDocument)
     assert "Hello" in doc.combined_text()
 
 
@@ -86,6 +95,7 @@ def test_needs_ocr_false(tmp_path: Path) -> None:
     assert pdf.needs_ocr(p) is False
 
 
+@pytest.mark.skipif(not _tesseract_available(), reason="tesseract not installed")
 def test_ocr_pdf_runs(tmp_path: Path) -> None:
     p = _text_pdf(tmp_path / "a.pdf", "Hello PDF World")
     text = pdf.ocr_pdf(p, dpi=100)

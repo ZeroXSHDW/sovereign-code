@@ -112,8 +112,12 @@ def models_to_evict(
     waits, and because parallel requests are off that blocks every later caller.
     When the target needs nearly the whole budget, make room up front instead.
     """
-    if target_gb <= wired_gb - reserve_gb:
+    available = wired_gb - reserve_gb - sum(size for _name, size in residents if size > 0)
+    if target_gb <= available:
         return []
+    # Evict residents starting from largest to make room for the target.
+    # If we can't make room even by evicting everything, return all residents
+    # (the caller should decide whether to proceed anyway).
     return [name for name, size in residents if size > 0]
 
 

@@ -282,11 +282,9 @@ def _role_entries() -> list[ModelEntry]:
         if route in {"fast", "balanced", "deep", "ultra", "auto"}:
             entries.append(_entry(alias, route, TIER_GATEWAY))
         else:
-            max_ctx = (
-                CATALOG.get(route, type("S", (), {"max_context": 32768})()).max_context
-                if route in CATALOG
-                else None
-            )
+            # Get max_context from catalog, default to None for unknown models
+            spec = CATALOG.get(route)
+            max_ctx = spec.max_context if spec is not None else None
             entries.append(_entry(alias, f"ollama/{route}", OLLAMA_DIRECT, max_ctx))
     return entries
 

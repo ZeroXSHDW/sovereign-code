@@ -5,10 +5,9 @@ from __future__ import annotations
 import os
 import tarfile
 from collections.abc import Iterator
+from contextlib import suppress
 from datetime import datetime
 from pathlib import Path
-
-from contextlib import suppress
 
 from .safefile import ensure_private_dir, harden, open_private
 

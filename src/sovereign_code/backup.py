@@ -8,6 +8,8 @@ from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
+from contextlib import suppress
+
 from .safefile import ensure_private_dir, harden, open_private
 
 
@@ -70,21 +72,18 @@ def create_backup(
     # other.
     partial = path.with_name(path.name + ".partial")
     try:
-        with open_private(partial, "wb") as raw:
-            with tarfile.open(fileobj=raw, mode="w:gz") as archive:
-                for file_path, arcname in _entries(include_dirs, exclude or {}, root):
-                    archive.add(file_path, arcname=str(arcname))
-                for file_path, extra_arcname in (extra_files or {}).items():
-                    if file_path.is_file():
-                        archive.add(file_path, arcname=extra_arcname)
+        with open_private(partial, "wb") as raw, tarfile.open(fileobj=raw, mode="w:gz") as archive:
+            for file_path, arcname in _entries(include_dirs, exclude or {}, root):
+                archive.add(file_path, arcname=str(arcname))
+            for file_path, extra_arcname in (extra_files or {}).items():
+                if file_path.is_file():
+                    archive.add(file_path, arcname=extra_arcname)
         os.replace(partial, path)
     except BaseException:
         # An interrupted or failed archive must not leave a truncated
         # ``.partial`` file behind for prune_backups to mistake for a backup.
-        try:
+        with suppress(OSError):
             partial.unlink(missing_ok=True)
-        except OSError:
-            pass
         raise
     harden(path)
     return path

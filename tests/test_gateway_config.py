@@ -60,3 +60,17 @@ def test_write_creates_file(tmp_path):
 
 def test_default_path_under_local_ai_root():
     assert default_path().name == "model_list.yaml"
+
+
+def test_render_includes_cloud_block():
+    """The cloud_block parameter inserts content before the closing marker."""
+    cloud_block = "# Cloud models\n# local only is configured elsewhere\n"
+    text = render(cloud_block=cloud_block)
+    assert cloud_block.rstrip("\n") in text
+    assert "# <<< sovereign model list" in text
+
+
+def test_render_without_cloud_block():
+    """render() with no cloud_block still ends with the closing marker."""
+    text = render()
+    assert text.endswith("# <<< sovereign model list\n")

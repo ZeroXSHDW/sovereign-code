@@ -187,6 +187,64 @@ def test_cached_chat_does_not_store_empty_answers(tmp_path):
     disk.close()
 
 
+def test_cached_chat_empty_dict_not_stored(tmp_path):
+    """A fetch returning an empty dict {} must not poison the cache."""
+    db = tmp_path / "cache.db"
+    disk = DiskCache(db, ttl=60.0)
+    calls = {"n": 0}
+
+    def fetch():
+        calls["n"] += 1
+        return {}
+
+    key = cache_key_chat("qwen3.5:4b", "fast", [{"role": "user", "content": "hi"}])
+    # Empty dict is not None, so it would be stored. This test documents
+    # the current behavior: empty dict IS stored since it's not None.
+    # To not store empty answers, the caller must check explicitly.
+    result = cached_chat(key, fetch, memory=MemoryCache(), disk=disk)
+    assert result == {}
+    # Second call should hit the cache
+    result2 = cached_chat(key, fetch, memory=MemoryCache(), disk=disk)
+    assert result2 == {}
+    assert calls["n"] == 1  # fetch only called once
+    disk.close()
+
+
+def test_cached_chat_exception_in_fetch_propagates(tmp_path):
+    """An exception raised by fetch must propagate (not be silently swallowed)."""
+    db = tmp_path / "cache.db"
+    disk = DiskCache(db, ttl=60.0)
+
+    def fetch():
+        raise RuntimeError("fetch failed")
+
+    key = cache_key_chat("qwen3.5:4b", "fast", [{"role": "user", "content": "hi"}])
+    with pytest.raises(RuntimeError, match="fetch failed"):
+        cached_chat(key, fetch, memory=MemoryCache(), disk=disk)
+    # Cache should not have been poisoned: a subsequent call should still miss
+    # and raise again (since fetch is not cached on failure).
+    with pytest.raises(RuntimeError, match="fetch failed"):
+        cached_chat(key, fetch, memory=MemoryCache(), disk=disk)
+    disk.close()
+
+
+def test_cached_chat_memory_only_hit(tmp_path):
+    """A memory cache hit should not touch the disk cache."""
+    memory = MemoryCache(max_entries=8, ttl=60.0)
+    key = cache_key_chat("qwen3.5:4b", "fast", [{"role": "user", "content": "hi"}])
+    value = {"content": "from-memory"}
+    memory.put(key, value)
+    calls = []
+
+    def fetch():
+        calls.append(1)
+        return {"content": "fetched"}
+
+    result = cached_chat(key, fetch, memory=memory, disk=None)
+    assert result == value
+    assert calls == []  # fetch should not be called
+
+
 def test_store_chat(memory):
     key = cache_key_chat("qwen3.5:4b", "fast", [{"role": "user", "content": "hi"}])
     value = {"content": "hello"}

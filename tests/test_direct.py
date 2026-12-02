@@ -43,6 +43,37 @@ def test_paths_cannot_escape_the_project(tmp_path: Path) -> None:
     assert resolve_target(tmp_path, "./ok.py") == (tmp_path / "ok.py").resolve()
 
 
+def test_resolve_target_with_leading_dots(tmp_path: Path) -> None:
+    # Paths with leading dots that don't escape should resolve correctly
+    result = resolve_target(tmp_path, "./ok.py")
+    assert result == (tmp_path / "ok.py").resolve()
+
+
+def test_resolve_target_escaping_with_leading_dot_slash(tmp_path: Path) -> None:
+    # Ensure that "./../etc/passwd" is properly rejected
+    assert resolve_target(tmp_path, "./../etc/passwd") is None
+
+
+def test_resolve_target_relative_path_without_dot(tmp_path: Path) -> None:
+    # A simple relative path within the project should resolve
+    result = resolve_target(tmp_path, "ok.py")
+    assert result == (tmp_path / "ok.py").resolve()
+
+
+def test_resolve_target_nested_relative_path(tmp_path: Path) -> None:
+    # Nested relative path that stays within project
+    (tmp_path / "sub").mkdir()
+    result = resolve_target(tmp_path, "sub/ok.py")
+    assert result == (tmp_path / "sub" / "ok.py").resolve()
+
+
+def test_resolve_target_path_with_dot_in_name(tmp_path: Path) -> None:
+    # A path with a dot in the name (not at start) should work
+    (tmp_path / "file.with.dots.py").write_text("x = 1\n", encoding="utf-8")
+    result = resolve_target(tmp_path, "file.with.dots.py")
+    assert result == (tmp_path / "file.with.dots.py").resolve()
+
+
 def test_apply_writes_writes_and_rejects(tmp_path: Path) -> None:
     written, rejected = apply_writes(
         tmp_path,

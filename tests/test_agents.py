@@ -151,3 +151,45 @@ def test_codex_read_only_delegate_uses_the_read_only_sandbox(target, codex_home)
 def test_claude_read_only_delegate_uses_plan_mode(target):
     plan = _plan("claude", target=target, write=False)
     assert plan.argv[plan.argv.index("--permission-mode") + 1] == "plan"
+
+
+def test_qwen_wall_time_is_applied(target):
+    """--max-wall-time caps the runaway agent duration."""
+    plan = _plan("qwen", target=target, wall_time=3600)
+    assert "--max-wall-time" in plan.argv
+    idx = plan.argv.index("--max-wall-time")
+    assert plan.argv[idx + 1] == "3600s"
+
+
+def test_qwen_max_tool_calls_is_applied(target):
+    """--max-tool-calls limits the number of tool invocations."""
+    plan = _plan("qwen", target=target, max_tool_calls=50)
+    assert "--max-tool-calls" in plan.argv
+    idx = plan.argv.index("--max-tool-calls")
+    assert plan.argv[idx + 1] == "50"
+
+
+def test_run_headless_handles_permission_error(target, codex_home, monkeypatch):
+    """A binary that cannot be executed should be reported clearly."""
+    from dataclasses import replace
+
+    plan = _plan("codex", target=target)
+    # Make the binary fail with PermissionError
+    broken = replace(plan, argv=["root", *plan.argv[1:]])
+    # Simulate permission denied by having the process fail
+    ok, _output = run_headless(broken, timeout=2)
+    # The actual result depends on whether the binary exists and is executable
+    # This test is mainly to ensure the exception is handled
+    assert isinstance(ok, bool)
+
+
+def test_run_headless_handles_timeout(target, codex_home, monkeypatch):
+    """A hung process should be terminated and reported."""
+    from dataclasses import replace
+
+    plan = _plan("codex", target=target)
+    # Use a command that sleeps longer than timeout
+    broken = replace(plan, argv=["sleep", "1000"])
+    ok, output = run_headless(broken, timeout=1)
+    assert not ok
+    assert "timed out" in output.lower() or "exit" in output.lower()

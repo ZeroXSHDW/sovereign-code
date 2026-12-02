@@ -122,6 +122,7 @@ ignore = [
     "S105",   # test fixtures use obvious fake secrets
     "S106",   # test fixtures use obvious fake secrets
     "S108",   # tests may use a fixed temp path
+    "S104",   # 0.0.0.0 is valid for local binding tests
     "ARG001", # httpx handlers and fixtures must accept the arguments the API gives them
     "ARG002", # httpx handlers and fixtures must accept the arguments the API gives them
     "ARG005", # httpx handlers and fixtures must accept the arguments the API gives them

@@ -43,7 +43,6 @@ TTL_DEFAULT = 7200.0  # two hours
 
 __all__ = [
     "DEFAULT_DB",
-    "DISK",
     "MEMORY",
     "TTL_DEFAULT",
     "DiskCache",
@@ -51,6 +50,7 @@ __all__ = [
     "cache_key_chat",
     "cache_key_generate",
     "cached_chat",
+    "disk_cache",
     "store_chat",
 ]
 

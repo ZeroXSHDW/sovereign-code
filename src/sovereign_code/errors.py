@@ -58,11 +58,13 @@ class OllamaError(ServiceError):
 
 
 __all__ = [
+    "ActionError",
     "BrowserError",
     "ConfigError",
     "EmbedError",
     "HFError",
     "OllamaError",
+    "PlannerError",
     "PolicyError",
     "ServiceError",
     "SourceError",

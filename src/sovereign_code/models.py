@@ -353,6 +353,33 @@ TASK_PREFERENCE: dict[str, tuple[str, ...]] = {
 # MLX models run on a separate local server (not Ollama), so they are discovered
 # through the MLX backend rather than /api/tags. This is the order in which the
 # router should offer them for each task when the MLX server is online.
+# Stable aliases exposed by the tier gateway and the client configs. Every
+# alias maps to a task preference list; the first installed/served MLX model
+# wins, so a client can keep one name while the weights underneath change.
+MLX_ALIASES: dict[str, str] = {
+    "mlx": "code",
+    "mlx-code": "code",
+    "mlx-fast": "fast",
+    "mlx-balanced": "code",
+    "mlx-chat": "chat",
+    "mlx-reason": "reason",
+    "mlx-agent": "agent",
+    "local-mlx": "code",
+    "local-mlx-code": "code",
+    "local-mlx-fast": "fast",
+    "local-mlx-chat": "chat",
+    "local-mlx-balanced": "code",
+}
+
+# The alias a client should use for each role.
+ROLE_ALIASES: dict[str, str] = {
+    "code": "mlx-code",
+    "fast": "mlx-fast",
+    "chat": "mlx-chat",
+    "reason": "mlx-reason",
+    "agent": "mlx-agent",
+}
+
 MLX_PREFERENCE: dict[str, tuple[str, ...]] = {
     CODING: (
         "mlx-qwen3-14b-4bit",

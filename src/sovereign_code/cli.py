@@ -1115,7 +1115,7 @@ def _sessions(
 
 def _browse(args: argparse.Namespace, settings: Settings) -> int:
     try:
-        import playwright  # noqa: F401
+        import playwright
     except ImportError:
         console.print("[red]Playwright is not installed.[/]")
         console.print(
@@ -2163,7 +2163,7 @@ def _code(path: str, yolo: bool = False, prompt: str | None = None) -> int:
     if prompt:
         context = project_context(target)
         args.extend(["-p", (context + "\n\n" + prompt) if context else prompt])
-    os.execvp(args[0], args)  # noqa: S606 - exec replaces this process; no shell is involved
+    os.execvp(args[0], args)
 
 
 def _gateway(snap: Snapshot) -> int:
@@ -3698,7 +3698,7 @@ def _launch(
         return 0
     os.chdir(target)
     try:
-        os.execvpe(plan.argv[0], plan.argv, plan.env)  # noqa: S606 - exec replaces this process
+        os.execvpe(plan.argv[0], plan.argv, plan.env)
     except OSError as exc:
         console.print(f"[red]Could not launch {info.name}:[/] {exc}")
         return 1

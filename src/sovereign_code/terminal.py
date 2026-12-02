@@ -230,7 +230,7 @@ def run_shell(
         merged_env = _os.environ.copy()
         if env:
             merged_env.update(env)
-        completed = subprocess.run(  # noqa: S602 - unrestricted shell access is the point
+        completed = subprocess.run(
             text,
             shell=True,
             cwd=str(workdir),
@@ -319,7 +319,7 @@ def run_background(
     merged_env["SOVEREIGN_MCP_COMPUTER"] = "1"
     try:
         with open_private(log_path, "w") as fh:
-            proc = subprocess.Popen(  # noqa: S602 - unrestricted shell access is the point
+            proc = subprocess.Popen(
                 text,
                 shell=True,
                 cwd=str(workdir),

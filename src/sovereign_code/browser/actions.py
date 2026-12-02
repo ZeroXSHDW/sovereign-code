@@ -70,7 +70,7 @@ PRIVATE_HOSTS = {
     "localhost",
     "localhost.localdomain",
     "127.0.0.1",
-    "0.0.0.0",  # noqa: S104 - listed so it is treated as a private address
+    "0.0.0.0",
     "::1",
 }
 

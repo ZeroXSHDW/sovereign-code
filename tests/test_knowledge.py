@@ -77,7 +77,7 @@ def test_search_constructs_hits_dedup_sort(tmp_path: Path, monkeypatch) -> None:
     kb = KnowledgeBase(tmp_path / "kb.db")
     # index root manually
     kb._conn.execute(
-        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",  # noqa: E501
+        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",
         (str(root.resolve()), 1, 1, "now", "m"),
     )
     kb._conn.commit()
@@ -119,7 +119,7 @@ def test_search_root_filter(tmp_path: Path, monkeypatch) -> None:
     kb = KnowledgeBase(tmp_path / "kb.db")
     for r in (r1, r2):
         kb._conn.execute(
-            "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",  # noqa: E501
+            "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",
             (str(r.resolve()), 1, 1, "now", "m"),
         )
     kb._conn.commit()
@@ -156,7 +156,7 @@ def test_search_query_raises_continues(tmp_path: Path, monkeypatch) -> None:
     root.mkdir()
     kb = KnowledgeBase(tmp_path / "kb.db")
     kb._conn.execute(
-        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",  # noqa: E501
+        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",
         (str(root.resolve()), 1, 1, "now", "m"),
     )
     kb._conn.commit()
@@ -179,7 +179,7 @@ def test_search_query_raises_continues(tmp_path: Path, monkeypatch) -> None:
 def test_roots_returns_paths(tmp_path: Path) -> None:
     kb = KnowledgeBase(tmp_path / "kb.db")
     kb._conn.execute(
-        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",  # noqa: E501
+        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",
         ("/a", 1, 1, "now", "m"),
     )
     kb._conn.commit()
@@ -190,7 +190,7 @@ def test_roots_returns_paths(tmp_path: Path) -> None:
 def test_list_roots_returns_dicts(tmp_path: Path) -> None:
     kb = KnowledgeBase(tmp_path / "kb.db")
     kb._conn.execute(
-        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",  # noqa: E501
+        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",
         ("/a", 1, 2, "now", "m"),
     )
     kb._conn.commit()
@@ -205,7 +205,7 @@ def test_count(tmp_path: Path) -> None:
     kb = KnowledgeBase(tmp_path / "kb.db")
     assert kb.count() == 0
     kb._conn.execute(
-        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",  # noqa: E501
+        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",
         ("/a", 1, 1, "now", "m"),
     )
     kb._conn.commit()
@@ -264,7 +264,7 @@ def test_search_skips_missing_db(tmp_path: Path, monkeypatch) -> None:
     root.mkdir()
     kb = KnowledgeBase(tmp_path / "kb.db")
     kb._conn.execute(
-        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",  # noqa: E501
+        "INSERT INTO roots (root, file_count, chunk_count, indexed_at, embed_model) VALUES (?,?,?,?,?)",
         (str(root.resolve()), 1, 1, "now", "m"),
     )
     kb._conn.commit()

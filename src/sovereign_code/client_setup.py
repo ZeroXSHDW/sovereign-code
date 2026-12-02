@@ -1214,7 +1214,7 @@ def codex_probe_local(path: Path | None = None, timeout: float = 120.0) -> tuple
     body = json.dumps(
         {"model": model, "input": "Reply with exactly: LOCAL", "stream": False}
     ).encode("utf-8")
-    request = urllib.request.Request(  # noqa: S310 - the scheme is checked above
+    request = urllib.request.Request(
         f"{base}/responses",
         data=body,
         headers={
@@ -1223,7 +1223,7 @@ def codex_probe_local(path: Path | None = None, timeout: float = 120.0) -> tuple
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - http(s) only
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             payload = json.loads(response.read().decode("utf-8", "replace"))
             tier = response.headers.get("x-sovereign-tier") or "?"
             return True, f"{model} → {tier} tier · {_response_text(payload)}"

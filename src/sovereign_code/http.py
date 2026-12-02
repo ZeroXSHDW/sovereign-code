@@ -253,7 +253,7 @@ def retry(
             if attempt + 1 >= attempts or not _is_transient(exc, retry_on):
                 raise
             # A little jitter so several clients do not retry in lockstep.
-            sleep(backoff * (2**attempt) * (0.5 + random.random()))  # noqa: S311 - jitter, not security
+            sleep(backoff * (2**attempt) * (0.5 + random.random()))
     raise last or RuntimeError("retry made no attempt")
 
 
@@ -277,7 +277,7 @@ async def retry_async(
             if attempt + 1 >= attempts or not _is_transient(exc, retry_on):
                 raise
             await asyncio.sleep(
-                backoff * (2**attempt) * (0.5 + random.random())  # noqa: S311 - jitter
+                backoff * (2**attempt) * (0.5 + random.random())
             )
     raise last or RuntimeError("retry made no attempt")
 

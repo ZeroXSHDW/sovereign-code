@@ -43,7 +43,7 @@ TTL_DEFAULT = 7200.0  # two hours
 
 __all__ = [
     "DEFAULT_DB",
-    "DISK",  # noqa: F822 - provided lazily by __getattr__ (PEP 562)
+    "DISK",
     "MEMORY",
     "TTL_DEFAULT",
     "DiskCache",

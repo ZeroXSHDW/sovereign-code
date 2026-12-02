@@ -139,7 +139,7 @@ TARGETS: dict[str, Callable[[], Path]] = {
     "opencode": lambda: Path.home() / ".config" / "opencode" / "skills",
 }
 
-CONTINUE_PROMPTS: Callable[[], Path] = lambda: Path.home() / ".continue" / "prompts"  # noqa: E731
+CONTINUE_PROMPTS: Callable[[], Path] = lambda: Path.home() / ".continue" / "prompts"
 
 
 @dataclass(frozen=True)

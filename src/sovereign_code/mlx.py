@@ -20,8 +20,15 @@ from pathlib import Path
 
 import httpx
 
-from .models import CATALOG, ModelView, mlx_installed_tags
-from .models import MLX_PREFERENCE as MLX_PREFERENCE
+from .models import CATALOG, MLX_ALIASES, MLX_PREFERENCE, ModelView, mlx_installed_tags
+
+__all__ = [
+    "CATALOG",
+    "MLX_ALIASES",
+    "MLX_PREFERENCE",
+    "ModelView",
+    "mlx_installed_tags",
+]
 
 DEFAULT_MLX_URL = "http://127.0.0.1:8081"
 DEFAULT_MLX_PORT = 8081
@@ -34,31 +41,7 @@ START_GRACE = 1800.0
 # seconds, and this keeps it from opening a socket on every widget tick.
 PROBE_TTL = 10.0
 
-# Stable aliases exposed by the tier gateway and the client configs. Every
-# alias maps to a task preference list; the first installed/served MLX model
-# wins, so a client can keep one name while the weights underneath change.
-MLX_ALIASES: dict[str, str] = {
-    "mlx": "code",
-    "mlx-code": "code",
-    "mlx-fast": "fast",
-    "mlx-balanced": "code",
-    "mlx-chat": "chat",
-    "mlx-reason": "reason",
-    "mlx-agent": "agent",
-    "local-mlx": "code",
-    "local-mlx-code": "code",
-    "local-mlx-fast": "fast",
-    "local-mlx-chat": "chat",
-}
-
-# The alias a client should use for each role.
-ROLE_ALIASES: dict[str, str] = {
-    "code": "mlx-code",
-    "fast": "mlx-fast",
-    "chat": "mlx-chat",
-    "reason": "mlx-reason",
-    "agent": "mlx-agent",
-}
+# MLX_ALIASES and ROLE_ALIASES are now imported from models.py
 
 _ONLINE_CACHE: tuple[float, bool, tuple[str, ...]] | None = None
 _INSTALLED_CACHE: tuple[float, tuple[str, ...]] | None = None
@@ -488,10 +471,11 @@ def resolve_alias(name: str) -> tuple[str, str] | None:
     task = MLX_ALIASES.get(name)
     if not task:
         return None
-    available = available_tags()
-    if not available:
-        return None
-    return _first(MLX_PREFERENCE.get(task, MLX_PREFERENCE["code"]), available), task
+    # Pick the first preference for this task. If no models are available yet
+    # (no server, no installed weights), return the first preference as a fallback
+    # so callers can attempt to start a server.
+    preferred = MLX_PREFERENCE.get(task, MLX_PREFERENCE["code"])
+    return preferred[0], task
 
 
 def fast_loaded_tag(max_size_gb: float = 12.0) -> str:
@@ -525,7 +509,9 @@ def resolve_model(name: str) -> tuple[str, str] | None:
     task = MLX_ALIASES.get(name)
     if task:
         return name, task
-    if name in CATALOG and name.startswith("mlx-") and name in available_tags():
+    # Concrete MLX catalog tag: return it even if nothing is downloaded/served,
+    # so the gateway can offer to start the model.
+    if name in CATALOG and name.startswith("mlx-"):
         return name, "code"
     return None
 

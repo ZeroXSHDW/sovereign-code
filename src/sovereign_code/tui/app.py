@@ -677,7 +677,7 @@ class SovereignApp(App[None]):
                 "Try /calc for quick arithmetic without a model.",
                 "Use /history to review recent turns.",
             ]
-            await self.add_message("system", f"Tip: {random.choice(tips)}")  # noqa: S311  # noqa: S311
+            await self.add_message("system", f"Tip: {random.choice(tips)}")
         elif command == "/banner":
             banner = (
                 "```\n"

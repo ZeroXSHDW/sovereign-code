@@ -10,7 +10,7 @@ from .config import LOCAL_AI_ROOT, LOG_DIR, PROJECT_ROOT
 # world-readable and cleared on reboot. It now lives in the stack's own log
 # directory; the old path is still read so an existing install keeps working.
 WATCHDOG_LOG = LOG_DIR / "watchdog.log"
-LEGACY_WATCHDOG_LOG = Path("/tmp/sovereign-gateway-watchdog.log")  # noqa: S108 - legacy read-only path
+LEGACY_WATCHDOG_LOG = Path("/tmp/sovereign-gateway-watchdog.log")
 TARGETS = ("gateway", "watchdog", "dashboard", "bridge", "tier", "loop")
 
 

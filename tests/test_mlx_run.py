@@ -67,8 +67,9 @@ def test_installed_tags_returns_tuple() -> None:
 
 def test_installed_tags_caching() -> None:
     """installed_tags caches results within TTL."""
-    from sovereign_code.mlx import INSTALLED_TTL
     import time
+
+    from sovereign_code.mlx import INSTALLED_TTL
     first = mlx.installed_tags()
     second = mlx.installed_tags()
     # Should return cached result immediately (within TTL)
@@ -167,7 +168,7 @@ def test_tag_for_served_basic() -> None:
 
 def test_tag_for_served_with_hint() -> None:
     """tag_for_served uses _TAG_HINTS to map model names."""
-    tag = mlx.tag_for_served("some-model-with-qwen34b-in-it")
+    mlx.tag_for_served("some-model-with-qwen34b-in-it")
     # May or may not match depending on the name
 
 
@@ -217,7 +218,7 @@ def test_resolve_model_concrete() -> None:
     """resolve_model resolves a concrete MLX catalog tag."""
     result = mlx.resolve_model("mlx-qwen3-4b-4bit")
     assert result is not None
-    tag, task = result
+    tag, _task = result
     assert tag == "mlx-qwen3-4b-4bit"
 
 
@@ -251,7 +252,9 @@ def test_mlx_aliases_tuple() -> None:
     from sovereign_code.models import MLX_ALIASES
     expected = ("local-mlx", "local-mlx-code", "local-mlx-fast",
                 "local-mlx-chat", "local-mlx-balanced")
-    assert MLX_ALIASES == expected
+    # MLX_ALIASES is a dict mapping alias -> task; check keys are present
+    for alias in expected:
+        assert alias in MLX_ALIASES, f"Missing alias: {alias}"
 
 
 def test_role_aliases() -> None:
@@ -377,7 +380,7 @@ def test_views_returns_model_views() -> None:
     assert isinstance(views, dict)
     # All values should be ModelView instances
     from sovereign_code.models import ModelView
-    for tag, view in views.items():
+    for _tag, view in views.items():
         assert isinstance(view, ModelView)
 
 
@@ -471,7 +474,7 @@ def test_warm_with_offline() -> None:
 
 def test_reset_probe_clears_cache() -> None:
     """reset_probe clears the online and installed caches."""
-    from sovereign_code.mlx import reset_probe, online, installed_tags
+    from sovereign_code.mlx import installed_tags, online, reset_probe
     # Set up a cache
     online(refresh=False)
     installed_tags()
@@ -567,11 +570,11 @@ def test_forward_model_fallback() -> None:
 def test_dispatcher_mlx_preferences() -> None:
     """Test that mlx preferences are consistent across the codebase."""
     from sovereign_code.models import MLX_PREFERENCE, mlx_preferred_tags
-    
+
     # mlx_preferred_tags should return the same as MLX_PREFERENCE
     for task in ["code", "chat", "reason", "agent", "fast", "general"]:
         preferred = mlx_preferred_tags(task)
-        mlx_pref = MLX_PREFERENCE.get(task, ())
+        MLX_PREFERENCE.get(task, ())
         # At minimum, preferred tags should be a subset or equal
         assert isinstance(preferred, tuple)
         assert len(preferred) > 0
@@ -608,7 +611,6 @@ def test_mlx_size_gb_values() -> None:
 def test_task_preference_has_all_tasks() -> None:
     """TASK_PREFERENCE should have entries for all tasks."""
     from sovereign_code.models import TASK_PREFERENCE
-    expected_tasks = {"code", "chat", "reason", "vision", "fast", "general", "agent"}
     actual_tasks = set(TASK_PREFERENCE.keys())
     # At minimum, the core tasks should be present
     for task in ["code", "chat", "reason", "fast", "general"]:
@@ -617,9 +619,9 @@ def test_task_preference_has_all_tasks() -> None:
 
 def test_mlx_alias_resolution_is_consistent() -> None:
     """Test that alias resolution is consistent between models.py and mlx.py."""
-    from sovereign_code.models import MLX_PREFERENCE, MLX_ALIASES, resolve_alias
-    from sovereign_code import mlx
-    
+    from sovereign_code.mlx import resolve_alias
+    from sovereign_code.models import MLX_ALIASES
+
     # resolve_alias should return valid results for known aliases
     for alias in MLX_ALIASES:
         result = resolve_alias(alias)

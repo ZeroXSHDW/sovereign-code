@@ -133,7 +133,7 @@ def test_models_to_evict_unloads_residents_when_it_does_not_fit():
 def test_loopback_hosts_accept_only_real_loopback_names():
     for host in ("127.0.0.1", "::1", "[::1]", "localhost", "0:0:0:0:0:0:0:1"):
         assert system.is_loopback_host(host), host
-    for host in ("0.0.0.0", "192.168.1.5", "notlocalhost", "", "127.0.0.1.evil.test"):  # noqa: S104
+    for host in ("0.0.0.0", "192.168.1.5", "notlocalhost", "", "127.0.0.1.evil.test"):
         assert not system.is_loopback_host(host), host
 
 
@@ -206,14 +206,14 @@ def test_bound_to_loopback_needs_a_listener(monkeypatch):
     assert not system.bound_to_loopback(4010)
     monkeypatch.setattr(system, "listening_addresses", lambda _p: ["127.0.0.1", "::1"])
     assert system.bound_to_loopback(4010)
-    monkeypatch.setattr(system, "listening_addresses", lambda _p: ["127.0.0.1", "0.0.0.0"])  # noqa: S104
+    monkeypatch.setattr(system, "listening_addresses", lambda _p: ["127.0.0.1", "0.0.0.0"])
     assert not system.bound_to_loopback(4010)
 
 
 def test_exposed_ports_reports_only_non_loopback_listeners(monkeypatch):
-    listeners = {4010: ["127.0.0.1"], 4001: ["0.0.0.0"], 11434: []}  # noqa: S104
+    listeners = {4010: ["127.0.0.1"], 4001: ["0.0.0.0"], 11434: []}
     monkeypatch.setattr(system, "listening_addresses", lambda port: listeners[port])
-    assert system.exposed_ports(4010, 4001, 11434) == {4001: ["0.0.0.0"]}  # noqa: S104
+    assert system.exposed_ports(4010, 4001, 11434) == {4001: ["0.0.0.0"]}
 
 
 def test_disk_free_gb_reports_zero_when_the_path_is_unreadable(monkeypatch):

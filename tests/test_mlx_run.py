@@ -53,8 +53,13 @@ def test_catalog_tags_returns_all_mlx_tags() -> None:
     """catalog_tags returns every MLX catalog tag in preference order."""
     tags = mlx.catalog_tags()
     # All MLX tags starting with "mlx-" should appear
-    expected_prefixes = ("mlx-qwen3-4b-4bit", "mlx-qwen3-8b-4bit", "mlx-qwen3-14b-4bit",
-                         "mlx-qwen2.5-coder-7b-4bit", "mlx-llama-3.1-8b-instruct-4bit")
+    expected_prefixes = (
+        "mlx-qwen3-4b-4bit",
+        "mlx-qwen3-8b-4bit",
+        "mlx-qwen3-14b-4bit",
+        "mlx-qwen2.5-coder-7b-4bit",
+        "mlx-llama-3.1-8b-instruct-4bit",
+    )
     for prefix in expected_prefixes:
         assert any(tag.startswith(prefix) for tag in tags), f"Missing {prefix} in catalog_tags"
 
@@ -70,6 +75,7 @@ def test_installed_tags_caching() -> None:
     import time
 
     from sovereign_code.mlx import INSTALLED_TTL
+
     first = mlx.installed_tags()
     second = mlx.installed_tags()
     # Should return cached result immediately (within TTL)
@@ -82,6 +88,7 @@ def test_installed_tags_caching() -> None:
 def test_disabled_when_env_set() -> None:
     """disabled() returns True when SOVEREIGN_MLX_DISABLE is set."""
     import os
+
     old = os.environ.get("SOVEREIGN_MLX_DISABLE")
     os.environ["SOVEREIGN_MLX_DISABLE"] = "1"
     try:
@@ -96,6 +103,7 @@ def test_disabled_when_env_set() -> None:
 def test_disabled_when_not_set() -> None:
     """disabled() returns False when SOVEREIGN_MLX_DISABLE is not set."""
     import os
+
     old = os.environ.get("SOVEREIGN_MLX_DISABLE")
     if "SOVEREIGN_MLX_DISABLE" in os.environ:
         del os.environ["SOVEREIGN_MLX_DISABLE"]
@@ -155,6 +163,7 @@ def test_model_summary_has_expected_keys() -> None:
     assert isinstance(summary, dict)
     # Keys should be catalog tags
     from sovereign_code.models import CATALOG
+
     for tag in summary:
         assert tag in CATALOG or tag.startswith("mlx-"), f"Unexpected tag: {tag}"
 
@@ -250,8 +259,14 @@ def test_context_for_unknown_tag() -> None:
 def test_mlx_aliases_tuple() -> None:
     """MLX_ALIASES contains the expected aliases."""
     from sovereign_code.models import MLX_ALIASES
-    expected = ("local-mlx", "local-mlx-code", "local-mlx-fast",
-                "local-mlx-chat", "local-mlx-balanced")
+
+    expected = (
+        "local-mlx",
+        "local-mlx-code",
+        "local-mlx-fast",
+        "local-mlx-chat",
+        "local-mlx-balanced",
+    )
     # MLX_ALIASES is a dict mapping alias -> task; check keys are present
     for alias in expected:
         assert alias in MLX_ALIASES, f"Missing alias: {alias}"
@@ -260,12 +275,14 @@ def test_mlx_aliases_tuple() -> None:
 def test_role_aliases() -> None:
     """ROLE_ALIASES maps roles to MLX preference lists."""
     from sovereign_code.models import ROLE_ALIASES
+
     assert "code" in ROLE_ALIASES or len(ROLE_ALIASES) > 0
 
 
 def test_mlx_preference_ordering() -> None:
     """MLX_PREFERENCE has the expected task categories."""
     from sovereign_code.models import MLX_PREFERENCE
+
     expected_tasks = {"code", "chat", "reason", "agent", "fast", "general"}
     actual_tasks = set(MLX_PREFERENCE.keys())
     assert actual_tasks == expected_tasks, f"Missing tasks: {expected_tasks - actual_tasks}"
@@ -274,6 +291,7 @@ def test_mlx_preference_ordering() -> None:
 def test_mlx_preference_for_task() -> None:
     """MLX_PREFERENCE has entries for each task."""
     from sovereign_code.models import MLX_PREFERENCE
+
     for task in ["code", "chat", "reason", "agent", "fast", "general"]:
         assert task in MLX_PREFERENCE, f"Missing task: {task}"
         assert isinstance(MLX_PREFERENCE[task], tuple)
@@ -283,22 +301,28 @@ def test_mlx_preference_for_task() -> None:
 def test_mlx_preference_code_order() -> None:
     """MLX_PREFERENCE for code has the expected ordering."""
     from sovereign_code.models import MLX_PREFERENCE
-    expected = ("mlx-qwen3-14b-4bit", "mlx-qwen3-8b-4bit",
-                "mlx-qwen2.5-coder-7b-4bit", "mlx-qwen3-4b-4bit")
+
+    expected = (
+        "mlx-qwen3-14b-4bit",
+        "mlx-qwen3-8b-4bit",
+        "mlx-qwen2.5-coder-7b-4bit",
+        "mlx-qwen3-4b-4bit",
+    )
     assert MLX_PREFERENCE["code"] == expected
 
 
 def test_mlx_preference_chat_order() -> None:
     """MLX_PREFERENCE for chat has the expected ordering."""
     from sovereign_code.models import MLX_PREFERENCE
-    expected = ("mlx-llama-3.1-8b-instruct-4bit", "mlx-qwen3-8b-4bit",
-                "mlx-qwen3-4b-4bit")
+
+    expected = ("mlx-llama-3.1-8b-instruct-4bit", "mlx-qwen3-8b-4bit", "mlx-qwen3-4b-4bit")
     assert MLX_PREFERENCE["chat"] == expected
 
 
 def test_mlx_preference_reason_order() -> None:
     """MLX_PREFERENCE for reason has the expected ordering."""
     from sovereign_code.models import MLX_PREFERENCE
+
     expected = ("mlx-qwen3-14b-4bit", "mlx-qwen3-8b-4bit")
     assert MLX_PREFERENCE["reason"] == expected
 
@@ -306,14 +330,15 @@ def test_mlx_preference_reason_order() -> None:
 def test_mlx_preference_agent_order() -> None:
     """MLX_PREFERENCE for agent has the expected ordering."""
     from sovereign_code.models import MLX_PREFERENCE
-    expected = ("mlx-qwen3-14b-4bit", "mlx-qwen2.5-coder-7b-4bit",
-                "mlx-qwen3-8b-4bit")
+
+    expected = ("mlx-qwen3-14b-4bit", "mlx-qwen2.5-coder-7b-4bit", "mlx-qwen3-8b-4bit")
     assert MLX_PREFERENCE["agent"] == expected
 
 
 def test_mlx_preference_fast_order() -> None:
     """MLX_PREFERENCE for fast has the expected ordering."""
     from sovereign_code.models import MLX_PREFERENCE
+
     expected = ("mlx-qwen3-4b-4bit", "mlx-qwen2.5-coder-7b-4bit")
     assert MLX_PREFERENCE["fast"] == expected
 
@@ -321,14 +346,15 @@ def test_mlx_preference_fast_order() -> None:
 def test_mlx_preference_general_order() -> None:
     """MLX_PREFERENCE for general has the expected ordering."""
     from sovereign_code.models import MLX_PREFERENCE
-    expected = ("mlx-llama-3.1-8b-instruct-4bit", "mlx-qwen3-8b-4bit",
-                "mlx-qwen3-4b-4bit")
+
+    expected = ("mlx-llama-3.1-8b-instruct-4bit", "mlx-qwen3-8b-4bit", "mlx-qwen3-4b-4bit")
     assert MLX_PREFERENCE["general"] == expected
 
 
 def test_mlx_preferred_tags_code() -> None:
     """mlx_preferred_tags returns the code preference list."""
     from sovereign_code.models import mlx_preferred_tags
+
     tags = mlx_preferred_tags("code")
     assert isinstance(tags, tuple)
     assert len(tags) > 0
@@ -337,6 +363,7 @@ def test_mlx_preferred_tags_code() -> None:
 def test_mlx_preferred_tags_chat() -> None:
     """mlx_preferred_tags returns the chat preference list."""
     from sovereign_code.models import mlx_preferred_tags
+
     tags = mlx_preferred_tags("chat")
     assert isinstance(tags, tuple)
     assert len(tags) > 0
@@ -345,6 +372,7 @@ def test_mlx_preferred_tags_chat() -> None:
 def test_mlx_preferred_tags_reason() -> None:
     """mlx_preferred_tags returns the reason preference list."""
     from sovereign_code.models import mlx_preferred_tags
+
     tags = mlx_preferred_tags("reason")
     assert isinstance(tags, tuple)
     assert len(tags) > 0
@@ -353,6 +381,7 @@ def test_mlx_preferred_tags_reason() -> None:
 def test_mlx_preferred_tags_agent() -> None:
     """mlx_preferred_tags returns the agent preference list."""
     from sovereign_code.models import mlx_preferred_tags
+
     tags = mlx_preferred_tags("agent")
     assert isinstance(tags, tuple)
     assert len(tags) > 0
@@ -361,6 +390,7 @@ def test_mlx_preferred_tags_agent() -> None:
 def test_mlx_preferred_tags_fast() -> None:
     """mlx_preferred_tags returns the fast preference list."""
     from sovereign_code.models import mlx_preferred_tags
+
     tags = mlx_preferred_tags("fast")
     assert isinstance(tags, tuple)
     assert len(tags) > 0
@@ -369,6 +399,7 @@ def test_mlx_preferred_tags_fast() -> None:
 def test_mlx_preferred_tags_general() -> None:
     """mlx_preferred_tags returns the general preference list."""
     from sovereign_code.models import mlx_preferred_tags
+
     tags = mlx_preferred_tags("general")
     assert isinstance(tags, tuple)
     assert len(tags) > 0
@@ -380,6 +411,7 @@ def test_views_returns_model_views() -> None:
     assert isinstance(views, dict)
     # All values should be ModelView instances
     from sovereign_code.models import ModelView
+
     for _tag, view in views.items():
         assert isinstance(view, ModelView)
 
@@ -415,6 +447,7 @@ def test_draft_target_zero() -> None:
 def test_draft_target_auto_choice() -> None:
     """draft_target with 'auto' as environment variable."""
     import os
+
     old = os.environ.get("SOVEREIGN_MLX_DRAFT")
     os.environ["SOVEREIGN_MLX_DRAFT"] = "auto"
     try:
@@ -430,6 +463,7 @@ def test_draft_target_auto_choice() -> None:
 def test_draft_target_off_choice() -> None:
     """draft_target with 'off' as environment variable."""
     import os
+
     old = os.environ.get("SOVEREIGN_MLX_DRAFT")
     os.environ["SOVEREIGN_MLX_DRAFT"] = "off"
     try:
@@ -460,6 +494,7 @@ def test_warm_with_offline() -> None:
     """warm returns False when the MLX server is offline."""
     # Temporarily disable MLX
     import os
+
     old = os.environ.get("SOVEREIGN_MLX_DISABLE")
     os.environ["SOVEREIGN_MLX_DISABLE"] = "1"
     try:
@@ -475,6 +510,7 @@ def test_warm_with_offline() -> None:
 def test_reset_probe_clears_cache() -> None:
     """reset_probe clears the online and installed caches."""
     from sovereign_code.mlx import installed_tags, online, reset_probe
+
     # Set up a cache
     online(refresh=False)
     installed_tags()
@@ -499,6 +535,7 @@ def test_available_tags_returns_tuple() -> None:
 def test_available_tags_when_disabled() -> None:
     """available_tags returns empty tuple when MLX is disabled."""
     import os
+
     old = os.environ.get("SOVEREIGN_MLX_DISABLE")
     os.environ["SOVEREIGN_MLX_DISABLE"] = "1"
     try:
@@ -583,6 +620,7 @@ def test_dispatcher_mlx_preferences() -> None:
 def test_catalog_has_mlx_models() -> None:
     """CATALOG should have MLX models defined."""
     from sovereign_code.models import CATALOG
+
     mlx_models = [tag for tag in CATALOG if tag.startswith("mlx-")]
     assert len(mlx_models) > 0, "No MLX models in CATALOG"
 
@@ -590,27 +628,31 @@ def test_catalog_has_mlx_models() -> None:
 def test_mlx_models_have_roles() -> None:
     """MLX models in CATALOG should have roles assigned."""
     from sovereign_code.models import CATALOG
+
     for tag in CATALOG:
         if tag.startswith("mlx-"):
             spec = CATALOG[tag]
-            assert hasattr(spec, 'role'), f"{tag} missing role"
-            assert spec.role in ("code", "chat", "reason", "agent", "fast"), \
+            assert hasattr(spec, "role"), f"{tag} missing role"
+            assert spec.role in ("code", "chat", "reason", "agent", "fast"), (
                 f"{tag} has unexpected role: {spec.role}"
+            )
 
 
 def test_mlx_size_gb_values() -> None:
     """MLX models in CATALOG should have reasonable size_gb values."""
     from sovereign_code.models import CATALOG
+
     for tag in CATALOG:
         if tag.startswith("mlx-"):
             spec = CATALOG[tag]
-            assert hasattr(spec, 'size_gb'), f"{tag} missing size_gb"
+            assert hasattr(spec, "size_gb"), f"{tag} missing size_gb"
             assert spec.size_gb > 0, f"{tag} has non-positive size_gb"
 
 
 def test_task_preference_has_all_tasks() -> None:
     """TASK_PREFERENCE should have entries for all tasks."""
     from sovereign_code.models import TASK_PREFERENCE
+
     actual_tasks = set(TASK_PREFERENCE.keys())
     # At minimum, the core tasks should be present
     for task in ["code", "chat", "reason", "fast", "general"]:
@@ -630,4 +672,3 @@ def test_mlx_alias_resolution_is_consistent() -> None:
             tag, task = result
             assert isinstance(tag, str)
             assert isinstance(task, str)
-

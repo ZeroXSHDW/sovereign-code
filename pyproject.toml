@@ -128,6 +128,20 @@ ignore = [
     "ARG005", # httpx handlers and fixtures must accept the arguments the API gives them
 ]
 "src/sovereign_code/browser/executor.py" = ["E501"]  # embedded JS
-"src/sovereign_code/cli.py" = ["E501"]               # plist template lines
+"src/sovereign_code/doc_ocr.py" = ["F403"]  # intentional re-export
+"src/sovereign_code/document.py" = ["F403"]  # intentional re-export
+"src/sovereign_code/documents.py" = ["F403"]  # intentional re-export
+"src/sovereign_code/ocr.py" = ["F403"]  # intentional re-export
+"src/sovereign_code/pdf_ocr.py" = ["F403"]  # intentional re-export
+"src/sovereign_code/pdf_reader.py" = ["F403"]  # intentional re-export
+"src/sovereign_code/pdf_tools.py" = ["F403"]  # intentional re-export
+"src/sovereign_code/cli.py" = ["E501", "F401", "S606"]  # plist template lines; playwright availability check; exec* for REPL/shell
+"tests/test_knowledge.py" = ["E501"]  # SQL statements in tests
 "src/sovereign_code/webchat.py" = ["E501"]           # inline HTML/CSS/JS
 "tests/test_browser_live.py" = ["E501"]              # inline test page HTML
+"src/sovereign_code/browser/actions.py" = ["S104"]   # 0.0.0.0 in PRIVATE_HOSTS constant
+"src/sovereign_code/client_setup.py" = ["S310"]      # URL validated to http(s) before open
+"src/sovereign_code/http.py" = ["S311"]              # random jitter for retry collision avoidance
+"src/sovereign_code/logs.py" = ["S108"]              # legacy /tmp path for backwards compat
+"src/sovereign_code/terminal.py" = ["S602"]          # shell=True for user-provided commands
+"src/sovereign_code/tui/app.py" = ["S311"]           # random.choice for tip display

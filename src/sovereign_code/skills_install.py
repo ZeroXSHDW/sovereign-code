@@ -139,7 +139,10 @@ TARGETS: dict[str, Callable[[], Path]] = {
     "opencode": lambda: Path.home() / ".config" / "opencode" / "skills",
 }
 
-CONTINUE_PROMPTS: Callable[[], Path] = lambda: Path.home() / ".continue" / "prompts"
+
+def CONTINUE_PROMPTS() -> Path:
+    """Return path to the .continue/prompts directory."""
+    return Path.home() / ".continue" / "prompts"
 
 
 @dataclass(frozen=True)

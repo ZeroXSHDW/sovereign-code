@@ -276,9 +276,7 @@ async def retry_async(
             last = exc
             if attempt + 1 >= attempts or not _is_transient(exc, retry_on):
                 raise
-            await asyncio.sleep(
-                backoff * (2**attempt) * (0.5 + random.random())
-            )
+            await asyncio.sleep(backoff * (2**attempt) * (0.5 + random.random()))
     raise last or RuntimeError("retry made no attempt")
 
 

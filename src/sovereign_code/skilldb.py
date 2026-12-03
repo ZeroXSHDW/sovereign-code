@@ -552,7 +552,9 @@ class SkillDB:
             clauses.append("category = ?")
             params.append(category)
         if tag:
-            clauses.append("tags LIKE ?")
+            # Tags are stored as "a,b,c". Wrapping the stored value in commas
+            # makes the first and last tag match as reliably as the middle.
+            clauses.append("(',' || tags || ',') LIKE ?")
             params.append(f"%,{tag},%")
         if installed_only:
             clauses.append("installed = 1")
@@ -587,7 +589,7 @@ class SkillDB:
             clauses.append("s.category = ?")
             params.append(category)
         if tag:
-            clauses.append("s.tags LIKE ?")
+            clauses.append("(',' || s.tags || ',') LIKE ?")
             params.append(f"%,{tag},%")
         if installed_only:
             clauses.append("s.installed = 1")
@@ -837,8 +839,19 @@ class SkillDB:
 
     @staticmethod
     def _category_from_name(name: str) -> str:
-        prefix = name.split("--", 1)[0].split("-", 1)[0]
-        mapping = {
+        # Collection names sit before the "--" in a skill file name
+        # ("code-review--standards" -> "code-review"). The whole prefix is
+        # matched longest-first: truncating at the first single dash made
+        # every hyphenated key below unreachable, so "code-review-x" fell
+        # through to "code" and was filed as "general".
+        prefix = name.split("--", 1)[0].lower()
+        while prefix:
+            if prefix in mapping:
+                return mapping[prefix]
+            if "-" not in prefix:
+                break
+            prefix = prefix.rsplit("-", 1)[0]
+        return "general"
             "addy": "agent",
             "agent": "agent",
             "agent-teams": "team",

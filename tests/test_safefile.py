@@ -6,8 +6,11 @@ harden helper fixes files that were created with a permissive umask.
 
 from __future__ import annotations
 
+import os
 import stat
 from pathlib import Path
+
+import pytest
 
 from sovereign_code.safefile import (
     PRIVATE_DIR,
@@ -83,6 +86,19 @@ def test_open_private_binary_mode(tmp_path: Path) -> None:
         handle.write(b"\x00\x01\x02")
     assert target.read_bytes() == b"\x00\x01\x02"
     assert stat.S_IMODE(target.stat().st_mode) == 0o600
+
+
+@pytest.mark.skipif(not hasattr(os, "O_NOFOLLOW"), reason="platform has no O_NOFOLLOW")
+def test_open_private_refuses_symlink(tmp_path: Path) -> None:
+    """A symlink planted at the path must not be followed or truncated."""
+    victim = tmp_path / "victim.txt"
+    victim.write_text("keep me")
+    link = tmp_path / "secret.txt"
+    link.symlink_to(victim)
+    with pytest.raises(OSError):
+        with open_private(link, "w") as handle:
+            handle.write("destroyed")
+    assert victim.read_text() == "keep me"
 
 
 def test_ensure_private_dir_tolerates_chmod_failure(tmp_path: Path, monkeypatch) -> None:

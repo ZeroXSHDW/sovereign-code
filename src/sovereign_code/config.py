@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import os
+import re
 import tomllib
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
+
+from .safefile import ensure_private_dir, write_private
 
 APP_NAME = "sovereign-code"
 DEFAULT_OLLAMA = "127.0.0.1:11434"
@@ -194,7 +197,10 @@ class Settings:
             f"monitor_refresh_seconds = {float(self.monitor_refresh_seconds)}",
             "",
         ]
-        self.config_path.write_text("\n".join(lines), encoding="utf-8")
+        # Atomic and 0600: a crash halfway through a plain write_text used to
+        # leave a truncated config that the next load could only fall back
+        # from, and the file is user-specific machine state anyway.
+        write_private(self.config_path, "\n".join(lines))
         return self.config_path
 
 
@@ -247,6 +253,12 @@ def _toml_value(value: str | None) -> str:
         return '""'
     escaped = value.replace("\\", "\\\\").replace('"', '\\"')
     escaped = escaped.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
+    # TOML forbids other control characters outright in basic strings; writing
+    # one made the file unparseable and the next load silently fell back to
+    # the defaults. Escape them to their \uXXXX form instead.
+    escaped = re.sub(
+        r"[\x00-\x08\x0b\x0c\x0e-\x1f]", lambda m: f"\\u{ord(m.group()):04x}", escaped
+    )
     return '"' + escaped + '"'
 
 
@@ -254,8 +266,6 @@ def ensure_layout() -> None:
     for directory in (
         CONFIG_DIR,
         DATA_DIR,
-        SESSIONS_DIR,
-        LOG_DIR,
         DATA_DIR / "runs",
         LOCAL_AI_ROOT / "gateway",
         LOCAL_AI_ROOT / "bin",
@@ -263,6 +273,10 @@ def ensure_layout() -> None:
         LOCAL_AI_ROOT / "config" / "skills",
     ):
         directory.mkdir(parents=True, exist_ok=True)
+    # Sessions hold whole chat histories and the logs record model traffic:
+    # both are created owner-only rather than with the process umask.
+    for directory in (SESSIONS_DIR, LOG_DIR):
+        ensure_private_dir(directory)
 
 
 def write_default_config(force: bool = False) -> Path:

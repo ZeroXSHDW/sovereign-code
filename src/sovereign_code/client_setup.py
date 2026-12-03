@@ -1184,6 +1184,21 @@ def _provider_token(provider: dict[str, Any]) -> str:
     return result.stdout.strip()
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse redirects: urllib re-sends Authorization to the target host."""
+
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: Any,
+        code: int,
+        msg: str,
+        headers: Any,
+        newurl: str,
+    ) -> None:
+        return None
+
+
 def codex_probe_local(path: Path | None = None, timeout: float = 120.0) -> tuple[bool, str]:
     """Send one short request through the app's own provider config.
 
@@ -1222,8 +1237,11 @@ def codex_probe_local(path: Path | None = None, timeout: float = 120.0) -> tuple
             "Authorization": f"Bearer {token}",
         },
     )
+    # Redirects are refused: urllib re-sends the Authorization header to the
+    # redirect target, which would hand the configured token to another host.
+    opener = urllib.request.build_opener(_NoRedirect)
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with opener.open(request, timeout=timeout) as response:
             payload = json.loads(response.read().decode("utf-8", "replace"))
             tier = response.headers.get("x-sovereign-tier") or "?"
             return True, f"{model} → {tier} tier · {_response_text(payload)}"
@@ -1276,8 +1294,11 @@ def restore_claude_cloud(path: Path | None = None) -> Path | None:
     backup = claude_cloud_backup_path(target)
     if backup.is_file():
         saved = backup.read_text(encoding="utf-8")
-        target.write_text(saved, encoding="utf-8")
-        target.chmod(0o600)
+        # The saved settings hold the user's cloud credentials. Write them
+        # atomically at 0600 — a plain write_text leaves a world-readable
+        # partial file behind if it is interrupted, which is exactly the
+        # window safefile.py exists to close.
+        write_private(target, saved)
         backup.unlink()
         return target
     try:

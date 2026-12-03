@@ -204,10 +204,11 @@ _URL_RE = re.compile(r"https?://[^\s\"'<>]+", re.IGNORECASE)
 
 
 def _redact_url(url: str) -> str:
-    """Keep the host and path, hide query values and the fragment.
+    """Keep the host and path, hide credentials, query values and the fragment.
 
     A URL is a classic exfiltration channel, so the audit log keeps only the
-    part that is needed to work out where a run went.
+    part that is needed to work out where a run went. A ``user:password@host``
+    netloc would put a credential in the log verbatim, so it is stripped too.
     """
     text = str(url or "")
     if not text:
@@ -216,7 +217,11 @@ def _redact_url(url: str) -> str:
         parts = urlsplit(text)
     except ValueError:
         return "<redacted>"
-    if not parts.query and not parts.fragment:
+    netloc = parts.netloc
+    if "@" in netloc:
+        # Rebuild the netloc without the userinfo ("user:secret@host" -> host).
+        netloc = netloc.rsplit("@", 1)[1]
+    if not parts.query and not parts.fragment and netloc == parts.netloc:
         return text
     pairs = []
     for chunk in parts.query.split("&"):
@@ -225,7 +230,7 @@ def _redact_url(url: str) -> str:
         key, separator, _value = chunk.partition("=")
         pairs.append(f"{key}=<redacted>" if separator else key)
     fragment = "<redacted>" if parts.fragment else ""
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, "&".join(pairs), fragment))
+    return urlunsplit((parts.scheme, netloc, parts.path, "&".join(pairs), fragment))
 
 
 def _redact_text(text: str) -> str:

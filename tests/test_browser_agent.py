@@ -170,6 +170,13 @@ def test_redact_url_keeps_the_host_and_the_path() -> None:
     assert _redact_url("https://example.com/plain") == "https://example.com/plain"
 
 
+def test_redact_url_strips_userinfo() -> None:
+    """A credential embedded in the netloc must never reach the audit log."""
+    redacted = _redact_url("https://user:secret@example.com/plain")
+    assert "user:secret" not in redacted
+    assert "example.com/plain" in redacted
+
+
 def test_audit_log_keeps_secrets_out(tmp_path) -> None:
     observation = {
         "url": "https://example.com/login?session=abc123",

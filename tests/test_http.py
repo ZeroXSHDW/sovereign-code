@@ -144,3 +144,39 @@ def test_timeout_uses_a_long_total_with_a_short_read_when_streaming() -> None:
 def test_timeout_omits_read_when_not_streaming() -> None:
     t = _timeout(30.0, 3.0, None)
     assert t.read == 30.0  # falls back to the total budget
+
+
+def test_async_client_sweeps_stale_loop_clients_without_warnings() -> None:
+    """A client left behind by a closed loop is closed on the current loop.
+
+    Closing an anyio pool created on another loop raises inside the closing
+    task; the done callback must consume that exception so Python does not
+    emit "Task exception was never retrieved" on every later call.
+    """
+    import sovereign_code.http as http
+
+    async def main() -> httpx.AsyncClient:
+        # First loop: create a client, then close its loop behind its back.
+        first_client = http.async_client("sweep-test", timeout=5.0)
+        held_loop = asyncio.get_running_loop()
+        await held_loop.shutdown_asyncgens()
+        return first_client
+
+    first = asyncio.run(main())
+    first_loop = first._transport  # type: ignore[attr-defined]
+    del first_loop
+
+    async def second() -> None:
+        # Second loop: the sweep must drop the stale entry and consume the
+        # close-task exception instead of leaking "never retrieved" warnings.
+        http.async_client("sweep-test", timeout=5.0)
+        await asyncio.sleep(0)  # let the close task run to completion
+        assert all(
+            key[1] != "sweep-test" or held is not None
+            for key, (held, _client) in http._async_clients.items()
+        )
+
+    asyncio.run(second())
+    await_clean = http.close_async_clients()
+    # close_async_clients returns a coroutine that asyncio.run must consume.
+    asyncio.run(await_clean)

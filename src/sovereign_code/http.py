@@ -192,10 +192,12 @@ def async_client(
                 except Exception:
                     pass
                 else:
-                    # Closing an anyio pool created on another loop can raise
+                    # Closing an anyio pool on another loop can raise
                     # inside the task; consume it so Python does not emit
                     # "Task exception was never retrieved" on every call.
-                    task.add_done_callback(lambda done: done.cancelled() or done.exception())
+                    task.add_done_callback(
+                        lambda done: done.exception() if not done.cancelled() else None
+                    )
     cache_key = (id(loop), key, float(timeout), float(connect))
     entry = _async_clients.get(cache_key)
     if entry is not None:

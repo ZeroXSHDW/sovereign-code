@@ -145,7 +145,7 @@ code{background:#0a0e13;padding:2px 4px;border-radius:4px}pre{background:#0a0e13
 <script>
 const chat=document.getElementById('chat'),input=document.getElementById('input'),form=document.getElementById('form');
 const model=document.getElementById('model'),status=document.getElementById('status'),tier=document.getElementById('tier');
-let messages=JSON.parse(localStorage.getItem('sovereign-chat')||'[]');let busy=false;
+let messages=[];try{messages=JSON.parse(localStorage.getItem('sovereign-chat')||'[]')||[]}catch(e){localStorage.removeItem('sovereign-chat')}let busy=false;
 function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function md(s){let h=esc(s);h=h.replace(/```([\s\S]*?)```/g,(_,c)=>'<pre>'+c+'</pre>');h=h.replace(/`([^`]+)`/g,'<code>$1</code>');return h}
 function render(){chat.innerHTML='';for(const m of messages){const d=document.createElement('div');d.className='msg '+m.role;d.innerHTML='<div class="avatar">'+(m.role==='user'?'you':'AI')+'</div><div><div class="meta">'+(m.role==='user'?'You':'Local model')+'</div><div class="bubble">'+md(m.content||'')+'</div></div>';chat.appendChild(d)}chat.scrollTop=chat.scrollHeight}

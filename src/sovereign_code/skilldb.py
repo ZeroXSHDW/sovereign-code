@@ -844,14 +844,7 @@ class SkillDB:
         # matched longest-first: truncating at the first single dash made
         # every hyphenated key below unreachable, so "code-review-x" fell
         # through to "code" and was filed as "general".
-        prefix = name.split("--", 1)[0].lower()
-        while prefix:
-            if prefix in mapping:
-                return mapping[prefix]
-            if "-" not in prefix:
-                break
-            prefix = prefix.rsplit("-", 1)[0]
-        return "general"
+        mapping = {
             "addy": "agent",
             "agent": "agent",
             "agent-teams": "team",
@@ -936,7 +929,14 @@ class SkillDB:
             "wcag": "accessibility",
             "write-tests": "testing",
         }
-        return mapping.get(prefix, "general")
+        prefix = name.split("--", 1)[0].lower()
+        while prefix:
+            if prefix in mapping:
+                return mapping[prefix]
+            if "-" not in prefix:
+                break
+            prefix = prefix.rsplit("-", 1)[0]
+        return "general"
 
     # ---------------------------------------------------------------- import/export
 

@@ -48,8 +48,19 @@ _MAX_OUTPUT = 200_000
 
 # Commands that can destroy the machine or lock the user out. The MCP server is
 # deliberately powerful, so the few irreversible operations are fenced off.
+# The rm branch matches a recursive rm aimed at the root, the home tree, a
+# glob, a dot path, or a system directory: a deny-list limited to the literal
+# "/" was trivially bypassed by "rm -rf ~/Documents" or "rm -rf /etc".
+# Flags may be short (-rf), split (-r -f), or long (--no-preserve-root); the
+# target is what decides.
 _DENY_COMMAND = re.compile(
-    r"rm\s+(-[a-z]*[rf][a-z]*\s+)+(/|/\*|~|\$HOME)(\s|$)|"
+    r"rm\s+(?:-{1,2}[a-z-]*[rf][a-z-]*\s+)+"
+    r"(?:~[^\s]*|\$HOME[^\s]*|\*|\.{1,2}(?:\s|$|/)"
+    r"|/(?:\s|$)|/\*(?:\s|$)"
+    r"|/(?:etc|usr|bin|sbin|var|boot|opt|dev|System|Library|Applications|Volumes|private)\b[^\s]*)|"
+    r"find\s+(?:/|~)\s+.*(?:-delete|-exec\s+rm)|"
+    r"chmod\s+-R\s+0{3}(?:\s|$)|"
+    r"launchctl\s+(?:unload|remove|disable)\b|"
     r"mkfs(\.|\s)|"
     r"diskutil\s+(erase|partition|reformat)|"
     r"(shutdown|reboot|halt)\s|"
@@ -58,6 +69,17 @@ _DENY_COMMAND = re.compile(
     r">\s*/dev/(disk|sd|nvme)",
     re.IGNORECASE,
 )
+
+
+def _denied_command(command: str) -> bool:
+    """True when the command matches a deny-listed destructive pattern.
+
+    The regex itself already handles ``~`` and ``$HOME`` prefixes. The function
+    exists so callers can use it without calling ``_DENY_COMMAND.search``
+    directly; no further normalization is applied (absolute paths stay as-is
+    so that common dev commands like ``rm -rf /my/project`` stay allowed).
+    """
+    return bool(_DENY_COMMAND.search(command))
 
 
 def _computer_enabled() -> bool:
@@ -884,7 +906,7 @@ def _run_command(command: str, cwd: str = "", timeout: int = 120) -> dict[str, A
     text = command.strip()
     if not text:
         raise ValueError("command is empty")
-    if _DENY_COMMAND.search(text):
+    if _denied_command(text):
         raise ValueError("refused: this command could destroy the machine or its data")
     workdir = Path(cwd).expanduser() if cwd else Path.home()
     if not workdir.is_dir():

@@ -7,7 +7,50 @@ from pathlib import Path
 
 import pytest
 
-from sovereign_code.mcp import _best_model, handle
+from sovereign_code.mcp import _best_model, _denied_command, handle
+
+
+def test_denied_command_blocks_destructive_patterns() -> None:
+    """The deny-list catches the most obvious machine-destruction commands.
+
+    These are the patterns that previously bypassed the old literal-only
+    list (root, glob, home, dot-paths, system dirs, find-delete, chmod-R-000,
+    launchctl unload/remove/disable). The list is a speed bump, not a sandbox,
+    so it errs towards blocking anything that looks like it could escalate.
+    """
+    # Literal token forms that the regex explicitly catches:
+    assert _denied_command("rm -rf /")
+    assert _denied_command("rm -rf /*")
+    assert _denied_command("rm -rf ~")
+    assert _denied_command("rm -rf ~/Documents")
+    assert _denied_command("rm -rf $HOME")
+    assert _denied_command("rm -rf *")
+    assert _denied_command("rm -rf .")
+    assert _denied_command("rm -rf ..")
+    assert _denied_command("rm -rf ./sub")
+    assert _denied_command("rm -rf ../sub")
+    assert _denied_command("rm -rf /etc")
+    assert _denied_command("rm -rf /var/db")
+    assert _denied_command("rm -rf /usr/bin")
+    assert _denied_command("rm --no-preserve-root -rf /")
+    assert _denied_command("find / -name x -delete")
+    assert _denied_command("find / -name '*.py' -exec rm {} \\;")
+    assert _denied_command("find ~ -delete")
+    assert _denied_command("chmod -R 000 /etc")
+    assert _denied_command("launchctl unload -w /System/Library/LaunchDaemons/foo.plist")
+    assert _denied_command("launchctl remove com.example.job")
+
+    # Common development commands must not be blocked.
+    assert not _denied_command("echo hello")
+    assert not _denied_command("rm file.txt")
+    assert not _denied_command("rm -rf node_modules")
+    assert not _denied_command("rm -rf build dist")
+    assert not _denied_command("rm -rf /tmp/build-output")
+    assert not _denied_command("rm -rf .git")
+    assert not _denied_command("find . -name '*.pyc' -delete")
+    assert not _denied_command("find src -name '*.tmp' -exec rm {} \\;")
+    assert not _denied_command("chmod +x script.sh")
+    assert not _denied_command("launchctl list")
 
 
 def _result(method: str, params: dict | None = None):

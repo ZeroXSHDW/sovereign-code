@@ -3967,7 +3967,7 @@ def _feed(args: argparse.Namespace) -> int:
             time.strftime("%H:%M:%S", time.localtime(event.at)),
             event.tier,
             event.model,
-            "cache" if False else (str(event.ms) if event.ms else "—"),
+            str(event.ms) if event.ms else "—",
             str(event.total_tokens) if event.total_tokens else "—",
             flags,
         )

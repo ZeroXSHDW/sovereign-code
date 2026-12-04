@@ -256,9 +256,7 @@ def _toml_value(value: str | None) -> str:
     # TOML forbids other control characters outright in basic strings; writing
     # one made the file unparseable and the next load silently fell back to
     # the defaults. Escape them to their \uXXXX form instead.
-    escaped = re.sub(
-        r"[\x00-\x08\x0b\x0c\x0e-\x1f]", lambda m: f"\\u{ord(m.group()):04x}", escaped
-    )
+    escaped = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", lambda m: f"\\u{ord(m.group()):04x}", escaped)
     return '"' + escaped + '"'
 
 

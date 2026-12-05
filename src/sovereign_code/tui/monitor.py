@@ -67,7 +67,7 @@ run `sovereign code`.
 """
 
 
-class MonitorHelp(ModalScreen[None]):  # type: ignore[misc]
+class MonitorHelp(ModalScreen[None]):
     """Keys and read-only guarantees, without taking space in the live view."""
 
     BINDINGS: ClassVar[list[Binding | tuple[str, str] | tuple[str, str, str]]] = [
@@ -80,7 +80,7 @@ class MonitorHelp(ModalScreen[None]):  # type: ignore[misc]
             yield Static(HELP_TEXT, id="help-body")
 
 
-class MonitorApp(App[None]):  # type: ignore[misc]
+class MonitorApp(App[None]):
     CSS_PATH = Path(__file__).with_name("app.tcss")
     TITLE = "Sovereign Code · live monitor"
     SUB_TITLE = "skill bank · prompt bank · live model use"

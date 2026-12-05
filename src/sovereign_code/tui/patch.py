@@ -25,7 +25,7 @@ from ..config import DATA_DIR
 from ..direct import FileWrite, apply_writes, resolve_target
 
 
-class PatchReview(ModalScreen[dict[str, Any] | None]):  # type: ignore[misc]
+class PatchReview(ModalScreen[dict[str, Any] | None]):
     """A diff of each proposed file, with apply and cancel actions."""
 
     BINDINGS: ClassVar[list[Binding | tuple[str, str] | tuple[str, str, str]]] = [

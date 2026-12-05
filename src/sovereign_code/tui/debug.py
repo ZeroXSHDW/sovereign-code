@@ -15,7 +15,7 @@ from textual.widgets import Footer, Static
 from ..debug import recent_debug_records, recent_logs, recent_swallowed
 
 
-class DebugOverlay(ModalScreen[None]):  # type: ignore[misc]
+class DebugOverlay(ModalScreen[None]):
     """A read-only overlay showing recent logs, tracebacks and debug traces."""
 
     BINDINGS: ClassVar[list[Binding | tuple[str, str] | tuple[str, str, str]]] = [

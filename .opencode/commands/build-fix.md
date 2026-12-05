@@ -1,55 +1,57 @@
 ---
-description: Fix build and TypeScript errors with minimal changes
+description: Fix build and Python type errors with minimal changes
 agent: build-error-resolver
 subtask: true
 ---
 
 # Build Fix Command
 
-Fix build and TypeScript errors with minimal changes: $ARGUMENTS
+Fix build and Python errors with minimal changes: $ARGUMENTS
 
 ## Your Task
 
-1. **Run type check**: `npx tsc --noEmit`
-2. **Collect all errors**
-3. **Fix errors one by one** with minimal changes
-4. **Verify each fix** doesn't introduce new errors
-5. **Run final check** to confirm all errors resolved
+1. **Run type check**: `make typecheck` or `mypy src/`
+2. **Run lint check**: `make lint`
+3. **Collect all errors**
+4. **Fix errors one by one** with minimal changes
+5. **Verify each fix** doesn't introduce new errors
+6. **Run final check** to confirm all errors resolved
 
 ## Approach
 
 ### DO:
-- PASS: Fix type errors with correct types
+- PASS: Fix type errors with proper type annotations
 - PASS: Add missing imports
 - PASS: Fix syntax errors
 - PASS: Make minimal changes
 - PASS: Preserve existing behavior
-- PASS: Run `tsc --noEmit` after each change
+- PASS: Run `mypy` after each change
 
 ### DON'T:
 - FAIL: Refactor code
 - FAIL: Add new features
 - FAIL: Change architecture
-- FAIL: Use `any` type (unless absolutely necessary)
-- FAIL: Add `@ts-ignore` comments
+- FAIL: Use `Any` type (unless absolutely necessary)
+- FAIL: Add `# type: ignore` comments
 - FAIL: Change business logic
 
 ## Common Error Fixes
 
 | Error | Fix |
 |-------|-----|
-| Type 'X' is not assignable to type 'Y' | Add correct type annotation |
-| Property 'X' does not exist | Add property to interface or fix property name |
-| Cannot find module 'X' | Install package or fix import path |
-| Argument of type 'X' is not assignable | Cast or fix function signature |
-| Object is possibly 'undefined' | Add null check or optional chaining |
+| `Cannot find name 'X'` | Add missing import or definition |
+| `Incompatible types in assignment` | Fix type annotation or cast |
+| `Module 'X' has no attribute 'Y'` | Add correct import or fix attribute name |
+| `Too few arguments for` | Fix function call with correct arguments |
+| `Return value type` | Fix return type annotation or add return |
+| `Union type` | Handle all possible cases or use `isinstance` check |
 
 ## Verification Steps
 
 After fixes:
-1. `npx tsc --noEmit` - should show 0 errors
-2. `npm run build` - should succeed
-3. `npm test` - tests should still pass
+1. `make typecheck` - should pass with no errors
+2. `make test` - tests should still pass
+3. `make build` - build should succeed
 
 ---
 

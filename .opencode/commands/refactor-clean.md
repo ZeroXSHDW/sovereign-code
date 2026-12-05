@@ -20,24 +20,20 @@ Analyze and clean up the codebase: $ARGUMENTS
 ### Run Analysis Tools
 
 ```bash
-# Find unused exports
-npx knip
+# Find unused imports and variables
+make lint
 
-# Find unused dependencies
-npx depcheck
-
-# Find unused TypeScript exports
-npx ts-prune
-```
+# Find potentially unused code (manual review needed)
+ruff crate --unused-constants --unused-functions src/
 
 ### Manual Checks
 
-- Unused functions (no callers)
-- Unused variables
+- Unused functions (no callers) - search with `rg "function_name"`
+- Unused variables (prefixed with `_` intentionally)
 - Unused imports
 - Commented-out code
-- Unreachable code
-- Unused CSS classes
+- Unreachable code blocks
+- Dead test files
 
 ## Removal Phase
 
@@ -67,7 +63,7 @@ npx ts-prune
 ### Consolidation Strategies
 
 1. **Extract utility function** - for repeated logic
-2. **Create base class** - for similar classes
+2. **Create base class/dataclass** - for similar classes
 3. **Use higher-order functions** - for repeated patterns
 4. **Create shared constants** - for magic values
 
@@ -75,10 +71,11 @@ npx ts-prune
 
 After cleanup:
 
-1. `npm run build` - builds successfully
-2. `npm test` - all tests pass
-3. `npm run lint` - no new lint errors
+1. `make test` - all tests pass
+2. `make coverage` - coverage still meets requirements (80% min)
+3. `make lint` - no new lint errors
 4. Manual smoke test - features work
+5. `make typecheck` - type checking passes
 
 ## Report Format
 
@@ -86,17 +83,19 @@ After cleanup:
 Dead Code Analysis
 ==================
 
+Files Analyzed: src/sovereign_code/
+
 Removed:
-- file.ts: functionName (unused export)
-- utils.ts: helperFunction (no callers)
+- `file.py`: `function_name` (unused function)
+- `utils.py`: `helper_function` (no callers)
 
 Consolidated:
-- formatDate() and formatDateTime() → dateUtils.format()
+- `format_date()` and `format_date_time()` → `date_utils.format()`
 
 Remaining (manual review needed):
-- oldComponent.tsx: potentially unused, verify with team
+- `old_module.py`: potentially unused, verify with team
 ```
 
 ---
 
-**CAUTION**: Always verify before removing. When in doubt, ask or add `// TODO: verify usage` comment.
+**CAUTION**: Always verify before removing. When in doubt, ask or add `# TODO: verify usage` comment.

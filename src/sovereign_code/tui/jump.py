@@ -29,7 +29,7 @@ class _Jump:
     command: Callable[[], Any]
 
 
-class JumpProvider(Provider):
+class JumpProvider(Provider):  # type: ignore[misc]
     """Search models, saved chats, and the skill bank from the command palette."""
 
     def __init__(self, screen: Any, match_style: Any = None) -> None:

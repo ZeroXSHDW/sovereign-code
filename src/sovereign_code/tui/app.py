@@ -76,7 +76,7 @@ HELP_TEXT = """\
 """
 
 
-class ModelListItem(ListItem):
+class ModelListItem(ListItem):  # type: ignore[misc]
     def __init__(self, view: ModelView) -> None:
         self.view = view
         label = Text()
@@ -130,7 +130,7 @@ async def _stream_mlx(
                 yield str(content)
 
 
-class SovereignApp(App[None]):
+class SovereignApp(App[None]):  # type: ignore[misc]
     CSS_PATH = Path(__file__).with_name("app.tcss")
     TITLE = "Sovereign Code"
     SUB_TITLE = "local-first coding console"
